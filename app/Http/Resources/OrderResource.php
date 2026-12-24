@@ -44,6 +44,10 @@ class OrderResource extends JsonResource
                 'unit_price' => $item->unit_price,
                 'subtotal' => number_format($item->quantity * $item->unit_price, 2, '.', ''),
             ])),
+            'parent' => $this->whenLoaded('parentOrder', fn() => [
+                'id' => $this->parentOrder->id,
+                'name' => $this->parentOrder->description
+            ]),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

@@ -19,22 +19,7 @@ class OrderController extends Controller
 
     public function index(IndexOrderRequest $request)
     {
-
-        $query = Order::query()
-            ->with(['sector', 'type', 'status', 'items', 'owner']);
-
-        if ($request->filled('status')) {
-            $query->whereHas('status', fn($q) => $q->where('name', $request->status));
-        }
-        if ($request->filled('sector_id')) {
-            $query->where('sector_id', $request->sector_id);
-        }
-
-        if ($request->filled('type')) {
-            $query->whereHas('type', fn($q) => $q->where('name', $request->type));
-        }
-
-        $orders = $query->get();
+        $orders = $this->orderService->get($request->validated());
         return OrderResource::collection($orders);
     }
 
@@ -43,7 +28,7 @@ class OrderController extends Controller
     {
         $order = $this->orderService->create($request->validated(), $request->user());
 
-        return new OrderResource($order->load(['items', 'sector', 'type', 'status', 'owner']));
+        return new OrderResource($order->load(['items', 'sector', 'type', 'status', 'owner', 'parentOrder']));
     }
 
 

@@ -23,6 +23,28 @@ class OrderService
     }
 
 
+    public function get(array $filters = [])
+    {
+        $query = Order::query()
+            ->with(['sector', 'type', 'status', 'items', 'owner', 'parentOrder']);
+
+        if (isset($filters['status'])) {
+            $query->whereHas('status', fn($q) => $q->where('name', $filters['status']));
+        }
+        if (isset($filters['sector_id'])) {
+            $query->where('sector_id', $filters['sector_id']);
+        }
+
+        if (isset($filters['type'])) {
+            $query->whereHas('type', fn($q) => $q->where('name', $filters['type']));
+        }
+
+        return $query
+            ->orderBy('id', 'desc')
+            ->paginate(20);
+    }
+
+
     public function create(array $data, User $user)
     {
 
@@ -32,7 +54,7 @@ class OrderService
         return DB::transaction(function () use ($body) {
             $order = Order::create($body);
 
-            if (array_key_exists('items', $body)) {
+            if (isset($body['items'])) {
                 $order->items()->createMany($body['items']);
 
                 $total = $order->items()
@@ -108,7 +130,7 @@ class OrderService
                 ->where('created_at', '<', now()->subDays(7))
                 ->exists();
             if ($orderExists) {
-                throw new Exception("Ya existe una orden igual");
+                throw new Exception("Ya existe una orden igual pendiente");
             }
         }
     }
