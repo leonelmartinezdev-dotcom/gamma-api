@@ -60,7 +60,7 @@ class OrderService
                 $total = $order->items()
                     ->selectRaw('SUM(quantity * unit_price) AS total')
                     ->value('total') ?? 0;
-                if ($total > 500.000) {
+                if ($total > 500000) {
                     //Si supera el precio asigno al user admin
                     $order->approval()->create(['user_id' => 1]);
                 }
@@ -123,11 +123,12 @@ class OrderService
 
             //Evita duplicar ordenes recientes
             $orderExists = Order::with('status')
+                ->whereNot('id', $order->id)
                 ->whereHas('status', fn($q) => $q->where('name', OrderStatus::PENDING))
                 ->where('sector_id', $order->sector_id)
                 ->where('order_type_id', $order->order_type_id)
                 ->where('description', $order->description)
-                ->where('created_at', '<', now()->subDays(7))
+                ->where('created_at', '>', now()->subDays(7))
                 ->exists();
             if ($orderExists) {
                 throw new Exception("Ya existe una orden igual pendiente");

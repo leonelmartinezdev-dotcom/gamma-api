@@ -14,8 +14,9 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('account')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->name('login');
-    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout')->middleware(['auth:sanctum']);
 });
+
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::apiResource('/orders', OrderController::class);
